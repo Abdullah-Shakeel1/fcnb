@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Course {
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  title             String
+  description       String        @db.Text
+  shortDescription  String?
+  imageUrl          String?
+  qualification     String
+  ageMin            Int
+  ageMax            Int
+  gender            String
+  lastDate          DateTime
+  isActive          Boolean       @default(true)
+  
+  heightMin         Float?
+  heightMax         Float?
+  weightMin         Float?
+  weightMax         Float?
+  maritalStatus     Json?
+  nationality       Json?
+  
+  physicalStandards Json?
+  requiredDocuments Json?
+  selectionProcess  Json?
+  instructions      Json?
+  
+  applications      Application[]
+  
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  
+  @@index([slug])
+  @@index([isActive])
+}
+
+model Application {
+  id                String        @id @default(cuid())
+  applicationNumber String        @unique
+  courseId          String
+  course            Course        @relation(fields: [courseId], references: [id])
+  
+  fullName          String
+  fatherName        String
+  cnic              String
+  bFormNumber       String?
+  dateOfBirth       DateTime
+  gender            String
+  maritalStatus     String
+  nationality       String
+  religion          String
+  email             String?
+  phone             String
+  whatsapp          String?
+  
+  height            Float
+  weight            Float
+  bloodGroup        String?
+  
+  address           Address?
+  education         Education[]
+  documents         Document[]
+  
+  testCenterId      String?
+  testCenter        TestCenter?   @relation(fields: [testCenterId], references: [id])
+  preferredDate     DateTime?
+  
+  status            String        @default("SUBMITTED")
+  submittedAt       DateTime      @default(now())
+  reviewedAt        DateTime?
+  reviewedBy        String?
+  remarks           String?       @db.Text
+  
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  
+  @@index([applicationNumber])
+  @@index([cnic])
+  @@index([courseId])
+  @@index([status])
+}
+
+model Address {
+  id                  String        @id @default(cuid())
+  applicationId       String        @unique
+  application         Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  
+  permanentStreet     String
+  permanentCity       String
+  permanentDistrict   String
+  permanentProvince   String
+  permanentPostalCode String?
+  
+  currentStreet       String?
+  currentCity         String?
+  currentDistrict     String?
+  currentProvince     String?
+  currentPostalCode   String?
+  isSameAsPermanent   Boolean       @default(false)
+  
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model Education {
+  id              String        @id @default(cuid())
+  applicationId   String
+  application     Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  
+  degree          String
+  board           String
+  institution     String
+  passingYear     Int
+  totalMarks      Int
+  obtainedMarks   Int
+  percentage      Float
+  grade           String?
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  @@index([applicationId])
+}
+
+model Document {
+  id              String        @id @default(cuid())
+  applicationId   String
+  application     Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  
+  type            String
+  fileName        String
+  fileUrl         String
+  fileSize        Int
+  mimeType        String
+  
+  uploadedAt      DateTime      @default(now())
+  
+  @@index([applicationId])
+  @@index([type])
+}
+
+model TestCenter {
+  id              String        @id @default(cuid())
+  name            String
+  city            String
+  address         String
+  capacity        Int
+  isActive        Boolean       @default(true)
+  
+  applications    Application[]
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  @@index([city])
+  @@index([isActive])
+}
